@@ -7,8 +7,10 @@ Your job as the backend developer is to implement the database, authentication, 
 
 ---
 
-## 1. Environment & Base API Contract
+## 1. Environment, Port & Base API Contract
 
+- **Frontend Dev Port:** `http://localhost:3012` (`package.json` runs `next dev -p 3012`)
+- **CORS Requirement:** Backend must allow `http://localhost:3012` (dev) and your production domain in `Access-Control-Allow-Origin`.
 - **Base URL:** `NEXT_PUBLIC_API_URL` (e.g., `https://api.world24times.com/api/v1`)
 - **Response Envelope:** All endpoints should return a consistent JSON structure:
   ```json
@@ -31,12 +33,25 @@ Your job as the backend developer is to implement the database, authentication, 
 - `EDITOR` — Publish/edit articles, manage live updates, categories, and explainers.
 - `REPORTER` — Create/edit own draft articles and upload media.
 
-### Auth Endpoints
+### Staff Auth Endpoints (`/admin/login`)
+> Note: The `/admin` panel is intentionally hidden from the public header/footer navigation and accessed directly at `/admin`.
+
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `POST` | `/auth/login` | Email + password login; returns JWT + user profile |
-| `GET` | `/auth/me` | Validates token and returns current staff user |
+| `POST` | `/auth/login` | Staff email + password login; returns JWT + user profile |
+| `GET` | `/auth/me` | Validates staff token and returns current user |
 | `POST` | `/auth/logout` | Invalidates refresh token/session |
+
+### Reader Auth & Personalization Endpoints (Header `Log In` + `/my-feed`)
+Currently stored in `localStorage` (`w24t_reader_email`, `w24t_bookmarks`, `w24t_topics`). When backend is connected:
+
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `POST` | `/auth/reader/register` | Reader account registration |
+| `POST` | `/auth/reader/login` | Reader email + password login; returns reader JWT |
+| `GET` | `/reader/bookmarks` | Returns saved article slugs for logged-in reader |
+| `POST` | `/reader/bookmarks/:slug` | Toggle bookmark save/remove |
+| `PUT` | `/reader/preferences` | Save followed categories & country slugs (`My Feed`) |
 
 ---
 
@@ -78,7 +93,7 @@ Your job as the backend developer is to implement the database, authentication, 
 
 | Method | Endpoint | Query Params / Notes |
 | :--- | :--- | :--- |
-| `GET` | `/articles` | `?status=PUBLISHED&category=world&continent=Asia&country=bangladesh&date=today&q=keyword&page=1&limit=20` |
+| `GET` | `/articles` | `?status=PUBLISHED&category=world&continent=Asia&country=bangladesh&special=true&date=today&q=keyword&page=1&limit=20` (`special=true` powers the dark **Special Reports & In-Depth Analysis** showcase on the Home Page) |
 | `GET` | `/articles/:slug` | Returns single article + increments `views` |
 | `POST` | `/articles/:slug/comments` | Submits reader comment (with moderation flag) |
 | `GET` | `/countries` | Lists all active countries for the 3D Globe & dropdown |
